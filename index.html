@@ -1,0 +1,654 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRIDTH HEALTHCARE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;font-family:Arial,sans-serif;background:#f1f7f2;color:#183b2a}
+header{background:#087b45;color:white;padding:20px;text-align:center;border-radius:12px}
+h1{margin:0;font-size:25px}
+h2{color:#087b45}
+section{background:white;padding:15px;margin-top:15px;border-radius:12px;box-shadow:0 2px 7px #0001}
+.product,.order{border:1px solid #dce8df;padding:12px;margin:10px 0;border-radius:10px}
+.price,.status{font-weight:bold;color:#087b45}
+button{background:#087b45;color:white;border:0;border-radius:7px;padding:11px 13px;margin:5px 3px;font-size:14px}
+.danger{background:#c62828}
+.blue{background:#1769aa}
+.orange{background:#bd7410}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #bbb;border-radius:7px;font-size:15px}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#555}
+hr{border:0;border-top:1px solid #ddd;margin:18px 0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌿 HRIDTH HEALTHCARE</h1>
+<p>আপনার স্বাস্থ্য, আমাদের দায়িত্ব</p>
+🛒 কার্ট (<span id="cartCount">0</span>)
+</header>
+
+<section>
+<p>আমাদের পণ্য বেছে নিন। অর্ডার জমা দেওয়ার পর যাচাই করা হবে।</p>
+<h2>আমাদের পণ্য</h2>
+
+<select id="categoryFilter">
+<option value="সব">সব ক্যাটাগরি</option>
+<option value="অ্যালোপ্যাথিক">অ্যালোপ্যাথিক</option>
+<option value="আয়ুর্বেদিক">আয়ুর্বেদিক</option>
+<option value="হার্বাল">হার্বাল</option>
+<option value="পার্সোনাল কেয়ার">পার্সোনাল কেয়ার</option>
+<option value="হেলথ কেয়ার">হেলথ কেয়ার</option>
+</select>
+
+<div id="products">পণ্য লোড হচ্ছে...</div>
+</section>
+
+<section>
+<h2>🛒 আপনার কার্ট</h2>
+<div id="cartItems">কার্ট খালি আছে।</div>
+<h3>মোট: ₹<span id="total">0</span></h3>
+
+<h2>অর্ডার করার তথ্য</h2>
+<input id="customerName" placeholder="আপনার নাম">
+<input id="mobile" type="tel" placeholder="১০ সংখ্যার মোবাইল নম্বর">
+<textarea id="address" placeholder="সম্পূর্ণ ঠিকানা"></textarea>
+<p><b>পেমেন্ট:</b> Cash on Delivery (COD)</p>
+<button id="orderButton">অর্ডার করুন</button>
+<p id="orderMessage"></p>
+</section>
+
+<section>
+<h2>🔐 অ্যাডমিন লগইন</h2>
+<input id="adminEmail" type="email" placeholder="Admin Gmail">
+<input id="adminPassword" type="password" placeholder="Password">
+<button id="loginButton">লগইন</button>
+<button class="danger" id="logoutButton">লগআউট</button>
+<p id="loginMessage"></p>
+
+<div id="adminPanel" class="hidden">
+<hr>
+<h2>📦 অর্ডার পরিচালনা</h2>
+<button id="showOrdersButton">অর্ডার দেখুন</button>
+<div id="ordersList"></div>
+
+<hr>
+<h2>🛍️ পণ্য পরিচালনা</h2>
+<p>এখান থেকে নতুন পণ্য যোগ, দাম পরিবর্তন, পণ্য বন্ধ বা মুছে ফেলতে পারবেন।</p>
+
+<h3>নতুন পণ্য যোগ করুন</h3>
+<input id="productName" placeholder="পণ্যের নাম">
+
+<select id="productCategory">
+<option value="অ্যালোপ্যাথিক">অ্যালোপ্যাথিক</option>
+<option value="আয়ুর্বেদিক">আয়ুর্বেদিক</option>
+<option value="হার্বাল">হার্বাল</option>
+<option value="পার্সোনাল কেয়ার">পার্সোনাল কেয়ার</option>
+<option value="হেলথ কেয়ার">হেলথ কেয়ার</option>
+</select>
+
+<input id="productPrice" type="number" min="1" placeholder="পণ্যের দাম">
+<input id="productStock" type="number" min="0" placeholder="স্টক সংখ্যা">
+<textarea id="productDescription" placeholder="পণ্যের বিবরণ"></textarea>
+
+<button id="addProductButton">নতুন পণ্য যোগ করুন</button>
+<button class="blue" id="seedProductsButton">প্রাথমিক ৫টি পণ্য যোগ করুন</button>
+<p id="productMessage"></p>
+
+<hr>
+<h3>বর্তমান পণ্যের তালিকা</h3>
+<button id="refreshProductsButton">পণ্যের তালিকা রিফ্রেশ</button>
+<div id="adminProducts">পণ্য লোড হচ্ছে...</div>
+</div>
+</section>
+
+<footer>
+<b>HRIDTH HEALTHCARE</b>
+<p>আপনার সুস্থতা, আমাদের অগ্রাধিকার।</p>
+</footer>
+
+<script type="module">
+
+import {
+ signInWithEmailAndPassword,
+ signInAnonymously,
+ signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+ collection,addDoc,getDocs,query,orderBy,
+ serverTimestamp,updateDoc,doc,deleteDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+import {auth,db,ready} from "./firebase.js";
+
+const ADMIN_UID="ocdJpZlMaSYG8u7QkF5WWFlyaYH2";
+
+const defaults=[
+ {name:"Allopathic Product",category:"অ্যালোপ্যাথিক",price:299,stock:100,description:"Allopathic Product"},
+ {name:"Ayurvedic Product",category:"আয়ুর্বেদিক",price:199,stock:100,description:"Ayurvedic Product"},
+ {name:"Herbal Wellness Pack",category:"হার্বাল",price:249,stock:100,description:"Herbal Wellness Pack"},
+ {name:"Personal Care Product",category:"পার্সোনাল কেয়ার",price:149,stock:100,description:"Personal Care Product"},
+ {name:"Healthcare Essentials",category:"হেলথ কেয়ার",price:349,stock:100,description:"Healthcare Essentials"}
+];
+
+let cart=[];
+let allProducts=[];
+
+const $=id=>document.getElementById(id);
+const productRef=collection(db,"products");
+
+await ready;
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[c]);
+}
+
+function isAdmin(){
+ return !!auth.currentUser && auth.currentUser.uid===ADMIN_UID;
+}
+
+async function loadProducts(){
+ const box=$("products");
+ box.textContent="পণ্য লোড হচ্ছে...";
+
+ try{
+  const snap=await getDocs(productRef);
+  allProducts=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+  renderProducts();
+ }catch(e){
+  console.error(e);
+  box.textContent="পণ্য লোড হয়নি: "+e.message;
+ }
+}
+
+function renderProducts(){
+ const box=$("products");
+ const filter=$("categoryFilter").value;
+ box.innerHTML="";
+
+ const visible=allProducts.filter(p=>
+  p.status!=="inactive" &&
+  Number(p.price)>0 &&
+  p.name &&
+  (filter==="সব"||p.category===filter)
+ );
+
+ if(!visible.length){
+  box.textContent="এখনো কোনো বিক্রয়যোগ্য পণ্য যোগ করা হয়নি। অ্যাডমিন লগইন করে পণ্য যোগ করুন।";
+  return;
+ }
+
+ visible.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="product";
+  div.innerHTML=`
+   <div style="font-size:27px">🌿</div>
+   <h3>${safe(p.name)}</h3>
+   <p>${safe(p.category)}</p>
+   <p>${safe(p.description||"")}</p>
+   <p class="price">₹${Number(p.price)}</p>
+   <button>কার্টে যোগ করুন</button>
+  `;
+  div.querySelector("button").onclick=()=>addToCart(p.id);
+  box.appendChild(div);
+ });
+}
+
+function addToCart(id){
+ const p=allProducts.find(x=>x.id===id);
+ if(!p)return;
+
+ const old=cart.find(x=>x.id===id);
+ if(old)old.qty++;
+ else cart.push({...p,qty:1});
+
+ showCart();
+}
+
+function showCart(){
+ let total=0,count=0;
+ const box=$("cartItems");
+ box.innerHTML="";
+
+ if(!cart.length)box.textContent="কার্ট খালি আছে।";
+
+ cart.forEach(p=>{
+  total+=Number(p.price)*p.qty;
+  count+=p.qty;
+
+  const div=document.createElement("div");
+  div.className="product";
+  div.innerHTML=`
+   <b>${safe(p.name)}</b><br>
+   ₹${Number(p.price)} × ${p.qty}
+   <button class="danger">বাদ দিন</button>
+  `;
+  div.querySelector("button").onclick=()=>{
+   cart=cart.filter(x=>x.id!==p.id);
+   showCart();
+  };
+  box.appendChild(div);
+ });
+
+ $("total").textContent=total;
+ $("cartCount").textContent=count;
+}
+
+async function placeOrder(){
+ const name=$("customerName").value.trim();
+ const mobile=$("mobile").value.trim();
+ const address=$("address").value.trim();
+ const msg=$("orderMessage");
+ const btn=$("orderButton");
+
+ if(!name||!mobile||!address){
+  alert("নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।");
+  return;
+ }
+ if(!/^[0-9]{10}$/.test(mobile)){
+  alert("সঠিক ১০ সংখ্যার মোবাইল নম্বর লিখুন।");
+  return;
+ }
+ if(!cart.length){
+  alert("আগে কার্টে পণ্য যোগ করুন।");
+  return;
+ }
+
+ btn.disabled=true;
+ msg.textContent="অর্ডার জমা হচ্ছে...";
+
+ try{
+  if(!auth.currentUser){
+   await signInAnonymously(auth);
+  }
+
+  const total=cart.reduce((s,p)=>s+Number(p.price)*p.qty,0);
+
+  await addDoc(collection(db,"orders"),{
+   customerName:name,
+   mobile:mobile,
+   address:address,
+   paymentMethod:"COD",
+   items:cart.map(p=>({
+    productId:p.id,
+    name:p.name,
+    price:Number(p.price),
+    quantity:p.qty
+   })),
+   total:total,
+   status:"নতুন অর্ডার",
+   createdAt:serverTimestamp()
+  });
+
+  msg.textContent="অর্ডার সফলভাবে জমা হয়েছে। ধন্যবাদ!";
+  msg.style.color="green";
+  cart=[];
+  showCart();
+
+  $("customerName").value="";
+  $("mobile").value="";
+  $("address").value="";
+
+ }catch(e){
+  console.error(e);
+  msg.textContent="অর্ডার জমা হয়নি: "+e.message;
+  msg.style.color="red";
+ }finally{
+  btn.disabled=false;
+ }
+}
+
+async function adminLogin(){
+ const email=$("adminEmail").value.trim();
+ const password=$("adminPassword").value;
+ const msg=$("loginMessage");
+
+ if(!email||!password){
+  msg.textContent="ইমেইল ও পাসওয়ার্ড লিখুন।";
+  return;
+ }
+
+ try{
+  const result=await signInWithEmailAndPassword(auth,email,password);
+
+  if(result.user.uid!==ADMIN_UID){
+   await signOut(auth);
+   throw new Error("এই অ্যাকাউন্টের Admin অনুমতি নেই।");
+  }
+
+  $("adminPanel").classList.remove("hidden");
+  msg.textContent="লগইন সফল হয়েছে।";
+  msg.style.color="green";
+
+  await loadOrders();
+  await loadAdminProducts();
+
+ }catch(e){
+  msg.textContent="লগইন হয়নি: "+e.message;
+  msg.style.color="red";
+ }
+}
+
+async function adminLogout(){
+ try{
+  await signOut(auth);
+  $("adminPanel").classList.add("hidden");
+  $("ordersList").innerHTML="";
+  $("adminProducts").innerHTML="";
+  $("loginMessage").textContent="লগআউট হয়েছে।";
+ }catch(e){
+  alert(e.message);
+ }
+}
+
+async function loadOrders(){
+ const list=$("ordersList");
+ list.textContent="অর্ডার লোড হচ্ছে...";
+
+ if(!isAdmin()){
+  list.textContent="অ্যাডমিন লগইন প্রয়োজন।";
+  return;
+ }
+
+ try{
+  const q=query(collection(db,"orders"),orderBy("createdAt","desc"));
+  const snap=await getDocs(q);
+  list.innerHTML="";
+
+  if(snap.empty){
+   list.textContent="কোনো অর্ডার নেই।";
+   return;
+  }
+
+  snap.forEach(orderDoc=>{
+   const o=orderDoc.data();
+   const card=document.createElement("div");
+   card.className="order";
+
+   const items=(o.items||[]).map(i=>
+    safe(i.name)+" × "+safe(i.quantity)
+   ).join("<br>");
+
+   card.innerHTML=`
+    <h3>অর্ডার: ${safe(orderDoc.id)}</h3>
+    <p>
+    <b>নাম:</b> ${safe(o.customerName)}<br>
+    <b>মোবাইল:</b> ${safe(o.mobile||o.phone)}<br>
+    <b>ঠিকানা:</b> ${safe(o.address)}<br>
+    <b>পণ্য:</b><br>${items}<br>
+    <b>পেমেন্ট:</b> ${safe(o.paymentMethod||o.payment||"COD")}<br>
+    <b>মোট:</b> ₹${Number(o.total||0)}
+    </p>
+    <p class="status">বর্তমান স্ট্যাটাস: ${safe(o.status||"নতুন অর্ডার")}</p>
+   `;
+
+   const approve=document.createElement("button");
+   approve.textContent="অনুমোদন করুন";
+   approve.onclick=()=>changeStatus(orderDoc.id,"অনুমোদিত");
+
+   const cancel=document.createElement("button");
+   cancel.textContent="বাতিল করুন";
+   cancel.className="danger";
+   cancel.onclick=()=>changeStatus(orderDoc.id,"বাতিল");
+
+   const delivered=document.createElement("button");
+   delivered.textContent="ডেলিভারি সম্পন্ন";
+   delivered.className="blue";
+   delivered.onclick=()=>changeStatus(orderDoc.id,"ডেলিভারি সম্পন্ন");
+
+   card.append(approve,cancel,delivered);
+   list.appendChild(card);
+  });
+
+ }catch(e){
+  list.textContent="অর্ডার লোড হয়নি: "+e.message;
+ }
+}
+
+async function changeStatus(id,status){
+ if(!isAdmin()){
+  alert("অ্যাডমিন লগইন প্রয়োজন।");
+  return;
+ }
+
+ try{
+  await updateDoc(doc(db,"orders",id),{status});
+  alert("স্ট্যাটাস পরিবর্তন হয়েছে।");
+  await loadOrders();
+ }catch(e){
+  alert("স্ট্যাটাস পরিবর্তন হয়নি: "+e.message);
+ }
+}
+
+async function addProduct(data){
+ await addDoc(productRef,{
+  ...data,
+  status:"active",
+  createdAt:serverTimestamp()
+ });
+}
+
+async function loadAdminProducts(){
+ const box=$("adminProducts");
+ box.textContent="পণ্য লোড হচ্ছে...";
+
+ if(!isAdmin()){
+  box.textContent="অ্যাডমিন লগইন প্রয়োজন।";
+  return;
+ }
+
+ try{
+  const snap=await getDocs(productRef);
+  allProducts=snap.docs.map(d=>({id:d.id,...d.data()}));
+
+  box.innerHTML="";
+
+  if(!allProducts.length){
+   box.textContent="কোনো পণ্য নেই।";
+   renderProducts();
+   return;
+  }
+
+  allProducts.forEach(p=>{
+   const card=document.createElement("div");
+   card.className="product";
+
+   card.innerHTML=`
+    <h3>${safe(p.name||"নাম নেই")}</h3>
+    <p>ক্যাটাগরি: ${safe(p.category||"")}</p>
+    <p>দাম: ₹${Number(p.price||0)}</p>
+    <p>স্টক: ${Number(p.stock||0)}</p>
+    <p class="status">অবস্থা: ${safe(p.status||"active")}</p>
+   `;
+
+   const edit=document.createElement("button");
+   edit.textContent="নাম ও দাম পরিবর্তন";
+   edit.onclick=()=>editProduct(p);
+
+   const toggle=document.createElement("button");
+   toggle.className="orange";
+   toggle.textContent=p.status==="inactive"?"পণ্য চালু করুন":"পণ্য বন্ধ করুন";
+   toggle.onclick=()=>toggleProduct(p);
+
+   const remove=document.createElement("button");
+   remove.className="danger";
+   remove.textContent="পণ্য মুছুন";
+   remove.onclick=()=>removeProduct(p);
+
+   card.append(edit,toggle,remove);
+   box.appendChild(card);
+  });
+
+  renderProducts();
+
+ }catch(e){
+  box.textContent="পণ্য লোড হয়নি: "+e.message;
+ }
+}
+
+async function editProduct(p){
+ if(!isAdmin())return;
+
+ const name=prompt("নতুন পণ্যের নাম লিখুন:",p.name||"");
+ if(name===null)return;
+
+ const priceText=prompt("নতুন দাম লিখুন:",String(p.price||0));
+ if(priceText===null)return;
+
+ const price=Number(priceText);
+ if(!name.trim()||!Number.isFinite(price)||price<=0){
+  alert("সঠিক নাম ও দাম লিখুন।");
+  return;
+ }
+
+ const category=prompt("ক্যাটাগরি লিখুন:",p.category||"হেলথ কেয়ার");
+ if(category===null)return;
+
+ const stockText=prompt("স্টক সংখ্যা লিখুন:",String(p.stock||0));
+ if(stockText===null)return;
+
+ const stock=Number(stockText);
+ if(!Number.isInteger(stock)||stock<0){
+  alert("সঠিক স্টক সংখ্যা লিখুন।");
+  return;
+ }
+
+ try{
+  await updateDoc(doc(db,"products",p.id),{
+   name:name.trim(),
+   price:price,
+   category:category.trim(),
+   stock:stock
+  });
+  alert("পণ্যের তথ্য পরিবর্তন হয়েছে।");
+  await loadAdminProducts();
+ }catch(e){
+  alert("পরিবর্তন হয়নি: "+e.message);
+ }
+}
+
+async function toggleProduct(p){
+ if(!isAdmin())return;
+
+ const next=p.status==="inactive"?"active":"inactive";
+
+ try{
+  await updateDoc(doc(db,"products",p.id),{status:next});
+  alert("পণ্যের অবস্থা পরিবর্তন হয়েছে।");
+  await loadAdminProducts();
+ }catch(e){
+  alert("পরিবর্তন হয়নি: "+e.message);
+ }
+}
+
+async function removeProduct(p){
+ if(!isAdmin())return;
+
+ if(!confirm("এই পণ্যটি মুছে ফেলবেন?"))return;
+
+ try{
+  await deleteDoc(doc(db,"products",p.id));
+  alert("পণ্য মুছে ফেলা হয়েছে।");
+  await loadAdminProducts();
+ }catch(e){
+  alert("পণ্য মুছে ফেলা যায়নি: "+e.message);
+ }
+}
+
+async function createDefaultProducts(){
+ if(!isAdmin()){
+  alert("অ্যাডমিন লগইন প্রয়োজন।");
+  return;
+ }
+
+ try{
+  const snap=await getDocs(productRef);
+  const existing=snap.docs.some(d=>{
+   const p=d.data();
+   return Number(p.price)>0 && p.name;
+  });
+
+  if(existing){
+   alert("বিক্রয়যোগ্য পণ্য ইতিমধ্যেই আছে। নতুন করে পাঁচটি যোগ করা হয়নি।");
+   return;
+  }
+
+  if(!confirm("প্রাথমিক পাঁচটি নমুনা পণ্য Firebase-এ যোগ করবেন?"))return;
+
+  for(const p of defaults){
+   await addProduct(p);
+  }
+
+  alert("পাঁচটি নমুনা পণ্য যোগ হয়েছে।");
+  await loadAdminProducts();
+
+ }catch(e){
+  alert("পণ্য যোগ হয়নি: "+e.message);
+ }
+}
+
+async function createNewProduct(){
+ if(!isAdmin()){
+  alert("অ্যাডমিন লগইন প্রয়োজন।");
+  return;
+ }
+
+ const name=$("productName").value.trim();
+ const category=$("productCategory").value;
+ const price=Number($("productPrice").value);
+ const stock=Number($("productStock").value||0);
+ const description=$("productDescription").value.trim();
+
+ if(!name||!Number.isFinite(price)||price<=0){
+  alert("পণ্যের নাম ও সঠিক দাম লিখুন।");
+  return;
+ }
+
+ if(!Number.isInteger(stock)||stock<0){
+  alert("সঠিক স্টক সংখ্যা লিখুন।");
+  return;
+ }
+
+ try{
+  await addProduct({
+   name,category,price,stock,description
+  });
+
+  $("productMessage").textContent="নতুন পণ্য যোগ হয়েছে।";
+  $("productMessage").style.color="green";
+
+  $("productName").value="";
+  $("productPrice").value="";
+  $("productStock").value="";
+  $("productDescription").value="";
+
+  await loadAdminProducts();
+
+ }catch(e){
+  $("productMessage").textContent="পণ্য যোগ হয়নি: "+e.message;
+ }
+}
+
+$("categoryFilter").addEventListener("change",renderProducts);
+$("orderButton").addEventListener("click",placeOrder);
+$("loginButton").addEventListener("click",adminLogin);
+$("logoutButton").addEventListener("click",adminLogout);
+$("showOrdersButton").addEventListener("click",loadOrders);
+$("addProductButton").addEventListener("click",createNewProduct);
+$("seedProductsButton").addEventListener("click",createDefaultProducts);
+$("refreshProductsButton").addEventListener("click",loadAdminProducts);
+
+await loadProducts();
+showCart();
+
+</script>
+</body>
+</html>
